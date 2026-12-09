@@ -112,7 +112,7 @@ kbd{font:500 11.5px var(--mono);background:#fff;border:1px solid #e4e4e7;border-
 
 <div class="help glass" id="help">
   <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / arrows: drive<br>
-  <kbd>Shift</kbd> thrusters · <kbd>Space</kbd> drift<br><kbd>H</kbd> honk · <kbd>C</kbd> camera · <kbd>R</kbd> reset
+  <kbd>Shift</kbd> thrusters (fly!) · <kbd>Space</kbd> drift<br><kbd>H</kbd> honk · <kbd>C</kbd> camera · <kbd>R</kbd> reset
 </div>
 
 <div class="mini glass"><canvas id="mini" width="320" height="320"></canvas></div>
@@ -1410,9 +1410,10 @@ function updateCar(dt, inp, t) {
   // cold gas thrusters: a strong shove that works on the ground and in the air, from a tank that refills
   thruster.on = inp.thrust && thruster.tank > 0.02 && !inWater;
   if (thruster.on) {
-    thruster.tank = Math.max(0, thruster.tank - dt / 2.6);
-    vF += (car.grounded ? 36 : 26) * dt;
-    if (!thruster.used) { thruster.used = true; toast('💨 Cold gas thrusters engaged!'); }
+    thruster.tank = Math.max(0, thruster.tank - dt / 4.5);
+    vF += (car.grounded ? 36 : 22) * dt;
+    if (vF > 46) vF = lerp(vF, 46, ease(2, dt));
+    if (!thruster.used) { thruster.used = true; toast('💨 Thrusters engaged! Hold to fly'); }
     shake = Math.max(shake, 0.06);
   } else thruster.tank = Math.min(1, thruster.tank + dt / (inp.thrust ? 9 : 5));
   if (car.grounded) {
@@ -1432,7 +1433,7 @@ function updateCar(dt, inp, t) {
     car.h += vF * Math.tan(car.steer) / 2.6 * dt * (inp.drift ? 1.45 : 1);
   } else {
     car.steer = lerp(car.steer, inp.steer * 0.3, ease(5, dt));
-    car.h += inp.steer * 0.7 * dt;
+    car.h += inp.steer * (thruster.on ? 1.7 : 0.7) * dt;
   }
   s = Math.sin(car.h); c = Math.cos(car.h);
   car.vx = s * vF + c * vS; car.vz = c * vF - s * vS;
@@ -1454,6 +1455,11 @@ function updateCar(dt, inp, t) {
   if (r > WORLD_R) { const nx = car.x / r, nz = car.z / r, vn = car.vx * nx + car.vz * nz; car.x = nx * WORLD_R; car.z = nz * WORLD_R; if (vn > 0) { car.vx -= nx * vn * 1.5; car.vz -= nz * vn * 1.5; } }
 
   const g = ground(car.x, car.z);
+  if (thruster.on) {
+    // downward jets: climb to a cruising height above the ground (or the lake) and hover there
+    const alt = car.y - Math.max(g, waterAt(car.x, car.z));
+    car.vy += (32 + clamp((10 - alt) * 5 - car.vy * 2.2, -24, 22)) * dt;
+  }
   car.vy -= 32 * dt; car.y += car.vy * dt;
   if (car.y <= g) {
     if (!car.grounded && car.vy < -7) { car.suspV -= Math.min(-car.vy * 0.12, 3); sfx.land(); shake = Math.min(-car.vy * 0.02, 0.5); for (let i = 0; i < 8; i++) puff(car.x + R(-1.5, 1.5), g + 0.3, car.z + R(-1.5, 1.5), inWater ? '#e0f2fe' : '#e8d9b5', 1.4, inWater ? 4 : 1.5); }
@@ -1471,7 +1477,8 @@ function updateCar(dt, inp, t) {
     const hl = ground(car.x + c * 0.9, car.z - s * 0.9), hr = ground(car.x - c * 0.9, car.z + s * 0.9);
     carBody.rotation.x = lerp(carBody.rotation.x, -Math.atan2(hf - hb, 3) - inp.throttle * 0.025, ease(12, dt));
     carBody.rotation.z = lerp(carBody.rotation.z, Math.atan2(hl - hr, 1.8) + clamp(vS * 0.012, -0.08, 0.08) + car.steer * vF * 0.004, ease(12, dt));
-  } else carBody.rotation.x = lerp(carBody.rotation.x, 0.12, ease(1.5, dt));
+  } else carBody.rotation.x = lerp(carBody.rotation.x, thruster.on ? -0.06 + inp.throttle * 0.06 : 0.12, ease(thruster.on ? 4 : 1.5, dt));
+  if (!car.grounded && thruster.on) carBody.rotation.z = lerp(carBody.rotation.z, -inp.steer * 0.18, ease(5, dt));
   carBody.position.y = car.susp;
   for (const w of wheels) w.rotation.x += vF * dt / 0.4;
   for (const p of frontPivots) p.rotation.y = car.steer;
@@ -1506,6 +1513,10 @@ function updateThruster(dt) {
     for (let i = 0; i < 4; i++) {
       const d = R(0.1, 3.2);
       puff(n.x - s * d + R(-0.15, 0.15) * d * 0.4, n.y + R(-0.1, 0.1) * d * 0.4, n.z - c * d + R(-0.15, 0.15) * d * 0.4, rand() < 0.5 ? '#ffffff' : '#e0f2fe', 0.45 + d * 0.45, 0.3);
+    }
+    // lift jets under the four corners
+    for (const [ox, oz] of [[0.7, 1.3], [-0.7, 1.3], [0.7, -1.3], [-0.7, -1.3]]) {
+      if (rand() < 0.5) puff(car.x + c * ox + s * oz, car.y + 0.1, car.z - s * ox + c * oz, '#f0f9ff', R(0.5, 0.9), -R(3, 6));
     }
   }
   $('#gasFill').style.transform = `scaleX(${thruster.tank.toFixed(3)})`;
