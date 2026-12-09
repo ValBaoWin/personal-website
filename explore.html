@@ -24,6 +24,11 @@ html,body{height:100%;overflow:hidden;background:#cfeaff;font-family:var(--sans)
 .bump{animation:bump .5s cubic-bezier(.34,1.56,.64,1)}
 @keyframes bump{40%{transform:scale(1.25)}}
 .timer[hidden]{display:none}
+.gas{gap:7px}
+.gas i{display:block;width:54px;height:8px;border-radius:99px;background:rgba(0,0,0,.1);overflow:hidden}
+.gas u{display:block;height:100%;width:100%;border-radius:inherit;background:linear-gradient(90deg,#38bdf8,#a5f3fc);transform-origin:left;transition:background .2s}
+.gas.low u{background:#f87171}
+.gas.on{box-shadow:0 0 0 2px #7dd3fc,0 10px 30px -14px rgba(0,0,0,.35)}
 .timer{background:#18181b;color:#fde047}
 
 .help{position:fixed;left:14px;bottom:14px;z-index:5;border-radius:18px;padding:12px 14px;font-size:13px;line-height:1.9;transition:opacity 1s}
@@ -82,6 +87,7 @@ kbd{font:500 11.5px var(--mono);background:#fff;border:1px solid #e4e4e7;border-
   .card img,.card .emoji{width:100%;aspect-ratio:16/7}
   .hide-sm{display:none}
   .chip{padding:9px 12px}
+  .gas i{width:30px}
   .box h1{font-size:38px}
 }
 </style>
@@ -93,9 +99,10 @@ kbd{font:500 11.5px var(--mono);background:#fff;border:1px solid #e4e4e7;border-
 <canvas id="c" tabindex="0"></canvas>
 
 <div class="top">
-  <a class="chip glass logo" href="index.html"><i></i>Val Nguyen</a>
+  <a class="chip glass logo" href="index.html"><i></i><span class="hide-sm">Val Nguyen</span></a>
   <div class="right">
     <span class="chip timer" id="timer" hidden>🏁 0.00</span>
+    <span class="chip glass gas" id="gas" title="Cold gas thrusters (Shift)">💨<i><u id="gasFill"></u></i></span>
     <span class="chip glass stars" id="stars">⭐ 0</span>
     <button class="chip glass hide-sm" id="camBtn" title="Camera (C)">🎥 Camera</button>
     <button class="chip glass" id="muteBtn" title="Sound (M)">🔊</button>
@@ -105,7 +112,7 @@ kbd{font:500 11.5px var(--mono);background:#fff;border:1px solid #e4e4e7;border-
 
 <div class="help glass" id="help">
   <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / arrows: drive<br>
-  <kbd>Space</kbd> drift · <kbd>H</kbd> honk · <kbd>C</kbd> camera · <kbd>R</kbd> reset
+  <kbd>Shift</kbd> thrusters · <kbd>Space</kbd> drift<br><kbd>H</kbd> honk · <kbd>C</kbd> camera · <kbd>R</kbd> reset
 </div>
 
 <div class="mini glass"><canvas id="mini" width="320" height="320"></canvas></div>
@@ -126,7 +133,7 @@ kbd{font:500 11.5px var(--mono);background:#fff;border:1px solid #e4e4e7;border-
     <span class="badge">Welcome to</span>
     <h1><span>Val's World</span></h1>
     <p id="intro">Hop in and drive around to see the websites I've built, plus my schools, the court, my robotics team, my job, my sneakers and my favorite food.</p>
-    <div class="keys" id="keysHint"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or arrows to drive · <kbd>Space</kbd> to drift</div>
+    <div class="keys" id="keysHint"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or arrows to drive · <kbd>Space</kbd> to drift · <kbd>Shift</kbd> for thrusters</div>
     <button class="btn start" id="start" disabled>Planting grass…</button>
     <span class="alt">In a hurry? <a href="index.html">See the regular site</a></span>
   </div>
@@ -139,6 +146,7 @@ kbd{font:500 11.5px var(--mono);background:#fff;border:1px solid #e4e4e7;border-
   <div class="joy" id="joy"><i></i></div>
   <div class="tbtns">
     <button class="glass" id="bHonk">HONK</button>
+    <button class="glass" id="bThrust">THRUST</button>
     <button class="glass" id="bDrift">DRIFT</button>
   </div>
 </div>
@@ -1023,6 +1031,7 @@ boostTex.wrapS = boostTex.wrapT = THREE.RepeatWrapping; boostTex.repeat.set(1, 3
 const car = { x: 0, z: 6, y: 0, h: Math.PI, vx: 0, vz: 0, vy: 0, vF: 0, vS: 0, steer: 0, grounded: true, prevG: 0, susp: 0, suspV: 0, boost: 0 };
 car.y = car.prevG = ground(car.x, car.z);
 const carRoot = new THREE.Group(), carBody = new THREE.Group(), wheels = [], frontPivots = [];
+const thruster = { tank: 1, on: false, used: false, plate: null, plateY: 0, nozzle: null, drop: 0 };
 {
   const paint = new THREE.MeshPhysicalMaterial({ color: '#b3121f', metalness: 0.35, roughness: 0.26, clearcoat: 1, clearcoatRoughness: 0.03, envMapIntensity: 1.4 });
   const glass = new THREE.MeshPhysicalMaterial({ color: '#05070a', metalness: 0.1, roughness: 0.06, clearcoat: 1, clearcoatRoughness: 0.03, envMapIntensity: 0.6, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
@@ -1115,6 +1124,10 @@ const carRoot = new THREE.Group(), carBody = new THREE.Group(), wheels = [], fro
   const plateTex = canvasTexture(256, 96, (x, w, h) => { x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); x.strokeStyle = '#1e3a8a'; x.lineWidth = 8; x.strokeRect(4, 4, w - 8, h - 8); x.fillStyle = '#1e3a8a'; x.font = '700 58px "JetBrains Mono", monospace'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('VAL', w / 2, h / 2 + 3); });
   const plate = new THREE.Mesh(new THREE.PlaneGeometry(0.44, 0.16), lambert('#ffffff', { map: plateTex }));
   if (stick(plate, new THREE.Vector3(0, 0.5, -5), new THREE.Vector3(0, 0, 1), 0.012)) plate.rotation.set(0, Math.PI, 0);
+  // SpaceX-style cold gas thruster hidden behind the license plate, which drops down when it fires
+  const nozzle = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.1, 0.12, 14).rotateX(Math.PI / 2), new THREE.MeshStandardMaterial({ color: '#9ca3af', metalness: 1, roughness: 0.25 }));
+  nozzle.position.copy(plate.position).add(new THREE.Vector3(0, 0, 0.03)); carBody.add(nozzle);
+  thruster.plate = plate; thruster.plateY = plate.position.y; thruster.nozzle = nozzle;
   const diffuser = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.1, 0.3), trim); diffuser.position.set(0, 0.33, -2.12);
   const splitter = new THREE.Mesh(new THREE.BoxGeometry(1.35, 0.035, 0.3), trim); splitter.position.set(0, 0.29, 2.2);
   const skirt = new THREE.Mesh(new THREE.BoxGeometry(1.62, 0.06, 1.3), trim); skirt.position.set(0, 0.33, 0.03);
@@ -1281,8 +1294,8 @@ function initAudio() {
     const w1 = osc('sine', whineF), w2 = osc('triangle', whineF);
     // a slow wobble so the whine sounds alive instead of like a test tone
     const lfo = ctx.createOscillator(), lfoGain = ctx.createGain(); lfo.frequency.value = 5.5; lfoGain.gain.value = 6; lfo.connect(lfoGain); lfoGain.connect(w1.frequency); lfoGain.connect(w2.frequency); lfo.start();
-    const road = loop('lowpass', 500, 0.7, 0), wind = loop('bandpass', 900, 0.5, 0), screech = loop('bandpass', 2300, 9, 0);
-    Object.assign(sound, { ctx, master, noise: buf, engine: { saw1, saw2, sub, humFilter, hum, w1, w2, whineF, whine, road, wind, screech } });
+    const road = loop('lowpass', 500, 0.7, 0), wind = loop('bandpass', 900, 0.5, 0), screech = loop('bandpass', 2300, 9, 0), hiss = loop('highpass', 2600, 0.7, 0);
+    Object.assign(sound, { ctx, master, noise: buf, engine: { saw1, saw2, sub, humFilter, hum, w1, w2, whineF, whine, road, wind, screech, hiss } });
   } catch {}
 }
 function tone(freq, dur, type = 'sine', vol = 0.12, slideTo) {
@@ -1327,6 +1340,7 @@ function updateEngine(speed, throttle, slip, grounded, inWater) {
   set(e.wind.g.gain, on * Math.min((v / 40) ** 2, 1) * 0.12, 0.2); set(e.wind.f.frequency, 600 + v * 25);
   set(e.screech.g.gain, on * grounded * (inWater ? 0 : smooth(3.5, 9, Math.abs(slip)) * Math.min(v / 12, 1) * 0.11), 0.05);
   set(e.screech.f.frequency, 2000 + Math.sin(t * 13) * 250 + Math.abs(slip) * 20, 0.05);
+  set(e.hiss.g.gain, on * (thruster.on ? 0.32 : 0), thruster.on ? 0.03 : 0.12);
 }
 function setMuted(m) { sound.muted = m; $('#muteBtn').textContent = m ? '🔇' : '🔊'; if (sound.master) sound.master.gain.value = m ? 0 : 0.55; }
 
@@ -1361,18 +1375,22 @@ addEventListener('pointermove', e => {
 const joyEnd = e => { if (e.pointerId !== joy.id) return; joy.id = null; joy.x = joy.y = 0; joyKnob.style.transform = ''; joyEl.classList.remove('on'); };
 addEventListener('pointerup', joyEnd); addEventListener('pointercancel', joyEnd);
 $('#bDrift').addEventListener('pointerdown', () => driftBtn = true);
+let thrustBtn = false;
+$('#bThrust').addEventListener('pointerdown', () => thrustBtn = true);
+['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => $('#bThrust').addEventListener(ev, () => thrustBtn = false));
 ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => $('#bDrift').addEventListener(ev, () => driftBtn = false));
 $('#bHonk').addEventListener('pointerdown', () => sfx.honk());
 $('#camBtn').addEventListener('click', () => camMode = (camMode + 1) % 2);
 $('#muteBtn').addEventListener('click', () => { initAudio(); setMuted(!sound.muted); });
 
 function readInput() {
-  if (!started) return { throttle: 0, steer: 0, drift: false };
+  if (!started) return { throttle: 0, steer: 0, drift: false, thrust: false };
   const k = c => keys[c] ? 1 : 0;
   return {
     throttle: clamp(k('KeyW') + k('ArrowUp') - k('KeyS') - k('ArrowDown') - joy.y * 1.15, -1, 1),
     steer: clamp(k('KeyA') + k('ArrowLeft') - k('KeyD') - k('ArrowRight') - joy.x * 1.1, -1, 1),
     drift: !!(keys.Space || driftBtn),
+    thrust: !!(keys.ShiftLeft || keys.ShiftRight || keys.KeyT || thrustBtn),
   };
 }
 function resetCar() { Object.assign(car, { x: 0, z: 6, h: Math.PI, vx: 0, vz: 0, vy: 0, vF: 0, vS: 0, steer: 0, boost: 0 }); car.y = car.prevG = ground(0, 6) + 1.5; }
@@ -1389,6 +1407,14 @@ function updateCar(dt, inp, t) {
   const depth = waterAt(car.x, car.z) - car.y, inWater = depth > 0.15;
   if (inBoost() && t - lastBoost > 0.8) { lastBoost = t; car.boost = 1.6; vF = Math.max(vF, 44); sfx.boost(); shake = 0.35; }
   car.boost = Math.max(0, car.boost - dt);
+  // cold gas thrusters: a strong shove that works on the ground and in the air, from a tank that refills
+  thruster.on = inp.thrust && thruster.tank > 0.02 && !inWater;
+  if (thruster.on) {
+    thruster.tank = Math.max(0, thruster.tank - dt / 2.6);
+    vF += (car.grounded ? 36 : 26) * dt;
+    if (!thruster.used) { thruster.used = true; toast('💨 Cold gas thrusters engaged!'); }
+    shake = Math.max(shake, 0.06);
+  } else thruster.tank = Math.min(1, thruster.tank + dt / (inp.thrust ? 9 : 5));
   if (car.grounded) {
     const th = inp.throttle;
     if (th > 0) vF += (vF < -0.5 ? 40 : 23) * th * dt;
@@ -1397,7 +1423,7 @@ function updateCar(dt, inp, t) {
     vF -= vF * 0.2 * dt;
     const hf = ground(car.x + s * 1.5, car.z + c * 1.5), hb = ground(car.x - s * 1.5, car.z - c * 1.5);
     vF -= 13 * ((hf - hb) / 3) * dt;
-    const max = inWater ? 11 : car.boost > 0 ? 48 : 31;
+    const max = inWater ? 11 : car.boost > 0 || thruster.on ? 54 : 31;
     if (vF > max) vF = lerp(vF, max, ease(inWater ? 4 : 2.5, dt));
     vF = Math.max(vF, -11);
     vS *= Math.exp(-(inp.drift ? 1.0 : 7.5) * dt);
@@ -1470,6 +1496,21 @@ function updateCar(dt, inp, t) {
     puff(car.x + ox, car.y + 0.25, car.z + oz, pathDist(car.x, car.z) < 3 ? '#ecd9b0' : '#d8ecbf', 0.55, 0.6);
   }
   if (car.boost > 0 && rand() < 0.6) puff(car.x - s * 2.3, car.y + 0.5, car.z - c * 2.3, rand() < 0.5 ? '#7dd3fc' : '#c4b5fd', 0.8, 0.2);
+}
+
+function updateThruster(dt) {
+  thruster.drop = lerp(thruster.drop, thruster.on ? 1 : 0, ease(14, dt));
+  thruster.plate.position.y = thruster.plateY - thruster.drop * 0.17;
+  if (thruster.on) {
+    const s = Math.sin(car.h), c = Math.cos(car.h), n = thruster.nozzle.getWorldPosition(tmpV);
+    for (let i = 0; i < 4; i++) {
+      const d = R(0.1, 3.2);
+      puff(n.x - s * d + R(-0.15, 0.15) * d * 0.4, n.y + R(-0.1, 0.1) * d * 0.4, n.z - c * d + R(-0.15, 0.15) * d * 0.4, rand() < 0.5 ? '#ffffff' : '#e0f2fe', 0.45 + d * 0.45, 0.3);
+    }
+  }
+  $('#gasFill').style.transform = `scaleX(${thruster.tank.toFixed(3)})`;
+  $('#gas').classList.toggle('on', thruster.on);
+  $('#gas').classList.toggle('low', thruster.tank < 0.25);
 }
 
 /* ================= props, animals, stars ================= */
@@ -1761,7 +1802,7 @@ function updateCamera(dt, t) {
   if (shake > 0.001) { camera.position.x += R(-1, 1) * shake; camera.position.y += R(-1, 1) * shake; shake *= Math.exp(-7 * dt); }
   lookAt.set(car.x + Math.sin(car.h) * 3, car.y + 1.2, car.z + Math.cos(car.h) * 3);
   camera.lookAt(lookAt);
-  const fov = 55 + Math.min(speed, 48) * 0.33 + (car.boost > 0 ? 6 : 0);
+  const fov = 55 + Math.min(speed, 48) * 0.33 + (car.boost > 0 || thruster.on ? 6 : 0);
   if (Math.abs(camera.fov - fov) > 0.05) { camera.fov = lerp(camera.fov, fov, ease(4, dt)); camera.updateProjectionMatrix(); }
 }
 
@@ -1796,6 +1837,7 @@ renderer.setAnimationLoop(() => {
   if (started) { updateSpots(t); updateTrial(t); }
   updateCamera(dt, t);
   updateEngine(car.vF, inp.throttle, car.vS, car.grounded ? 1 : 0, wasInWater);
+  updateThruster(dt);
 
   grassMat.uniforms.time.value = t;
   grassMat.uniforms.carPos.value.set(car.x, car.y, car.z);
