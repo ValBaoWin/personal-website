@@ -1369,7 +1369,7 @@ canvas.addEventListener('pointerdown', e => {
 });
 addEventListener('pointermove', e => {
   if (e.pointerId !== joy.id) return;
-  let dx = (e.clientX - joy.sx) / 50, dy = (e.clientY - joy.sy) / 50; const l = Math.hypot(dx, dy); if (l > 1) { dx /= l; dy /= l; }
+  let dx = (e.clientX - joy.sx) / 60, dy = (e.clientY - joy.sy) / 60; const l = Math.hypot(dx, dy); if (l > 1) { dx /= l; dy /= l; }
   joy.x = dx; joy.y = dy; joyKnob.style.transform = `translate(${dx * 34}px,${dy * 34}px)`;
 });
 const joyEnd = e => { if (e.pointerId !== joy.id) return; joy.id = null; joy.x = joy.y = 0; joyKnob.style.transform = ''; joyEl.classList.remove('on'); };
@@ -1388,7 +1388,8 @@ function readInput() {
   const k = c => keys[c] ? 1 : 0;
   return {
     throttle: clamp(k('KeyW') + k('ArrowUp') - k('KeyS') - k('ArrowDown') - joy.y * 1.15, -1, 1),
-    steer: clamp(k('KeyA') + k('ArrowLeft') - k('KeyD') - k('ArrowRight') - joy.x * 1.1, -1, 1),
+    // touch steering is softer near the center and tops out lower than the keys, so small thumb moves don't swing the car
+    steer: clamp(k('KeyA') + k('ArrowLeft') - k('KeyD') - k('ArrowRight') - Math.sign(joy.x) * Math.abs(joy.x) ** 1.6 * 0.7, -1, 1),
     drift: !!(keys.Space || driftBtn),
     thrust: !!(keys.ShiftLeft || keys.ShiftRight || keys.KeyT || thrustBtn),
   };
@@ -1429,11 +1430,11 @@ function updateCar(dt, inp, t) {
     vF = Math.max(vF, -11);
     vS *= Math.exp(-(inp.drift ? 1.0 : 7.5) * dt);
     if (inp.drift) vF *= Math.exp(-0.45 * dt);
-    car.steer = lerp(car.steer, inp.steer * 0.6 / (1 + Math.abs(vF) * 0.033), ease(10, dt));
+    car.steer = lerp(car.steer, inp.steer * 0.52 / (1 + Math.abs(vF) * 0.033), ease(7, dt));
     car.h += vF * Math.tan(car.steer) / 2.6 * dt * (inp.drift ? 1.45 : 1);
   } else {
     car.steer = lerp(car.steer, inp.steer * 0.3, ease(5, dt));
-    car.h += inp.steer * (thruster.on ? 1.7 : 0.7) * dt;
+    car.h += inp.steer * (thruster.on ? 1.4 : 0.6) * dt;
   }
   s = Math.sin(car.h); c = Math.cos(car.h);
   car.vx = s * vF + c * vS; car.vz = c * vF - s * vS;
@@ -1803,7 +1804,7 @@ function updateCamera(dt, t) {
     camera.lookAt(0, 4, 0);
     return;
   }
-  camYaw = angleLerp(camYaw, car.h, ease(car.grounded ? 3 : 1, dt));
+  camYaw = angleLerp(camYaw, car.h, ease(car.grounded || thruster.on ? 4.5 : 1.5, dt));
   if (camMode === 0) {
     const dist = 10 + speed * 0.12;
     camTarget.set(car.x - Math.sin(camYaw) * dist, car.y + 4.3 + speed * 0.04, car.z - Math.cos(camYaw) * dist);
