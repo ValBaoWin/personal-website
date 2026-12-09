@@ -208,13 +208,26 @@ const FLAT = [
   { x: POKE.x, z: POKE.z, r: 22 }, { x: FRC.x, z: FRC.z, r: 32 },
   { x: SCHOOL.x, z: SCHOOL.z, r: 18 }, { x: MITTY.x, z: MITTY.z, r: 42, inner: 31 }, { x: SNEAK.x, z: SNEAK.z, r: 21 }, { x: FOOD.x, z: FOOD.z, r: 23 },
 ];
-FLAT.forEach(f => f.h = rawH(f.x, f.z));
+// Flat areas that overlap share one height. Otherwise the seam between two plateaus becomes a steep
+// little ramp (there was one right beside the start that flung cars into the air).
+FLAT.forEach((f, i) => {
+  const twin = FLAT.slice(0, i).find(o => Math.hypot(o.x - f.x, o.z - f.z) < o.r + f.r * 0.5);
+  f.h = twin ? twin.h : rawH(f.x, f.z);
+});
+// Widen each flat area's edge slope when the hills around it are much higher or lower, so no edge is steeper
+// than a gentle ramp.
+FLAT.forEach(f => {
+  f.inner ??= f.r * 0.5;
+  let dh = 0;
+  for (const rr of [f.r, f.r * 1.3, f.r * 1.6]) for (let k = 0; k < 32; k++) { const a = (k / 32) * Math.PI * 2; dh = Math.max(dh, Math.abs(rawH(f.x + Math.cos(a) * rr, f.z + Math.sin(a) * rr) - f.h)); }
+  f.outer = Math.max(f.r, f.inner + dh / 0.22);
+});
 LAKE.top = FLAT[6].h; LAKE.water = LAKE.top - 0.35; LAKE.bed = LAKE.top - 1.5;
 const DOCK = { x0: -97, x1: -80, z0: 63, z1: 67, h: LAKE.top + 0.25 };
 
 function baseH(x, z) {
   let h = rawH(x, z);
-  for (const f of FLAT) { const d = Math.hypot(x - f.x, z - f.z); if (d < f.r) h = lerp(f.h, h, smooth(f.inner ?? f.r * 0.5, f.r, d)); }
+  for (const f of FLAT) { const d = Math.hypot(x - f.x, z - f.z); if (d < f.outer) h = lerp(f.h, h, smooth(f.inner, f.outer, d)); }
   const dl = Math.hypot(x - LAKE.x, z - LAKE.z);
   if (dl < LAKE.r + 8) h = lerp(h, LAKE.bed, smooth(LAKE.r + 8, LAKE.r - 6, dl));
   return h + Math.pow(smooth(300, 395, Math.hypot(x, z)), 2) * 60;
@@ -1464,7 +1477,11 @@ function updateCar(dt, inp, t) {
   car.vy -= 32 * dt; car.y += car.vy * dt;
   if (car.y <= g) {
     if (!car.grounded && car.vy < -7) { car.suspV -= Math.min(-car.vy * 0.12, 3); sfx.land(); shake = Math.min(-car.vy * 0.02, 0.5); for (let i = 0; i < 8; i++) puff(car.x + R(-1.5, 1.5), g + 0.3, car.z + R(-1.5, 1.5), inWater ? '#e0f2fe' : '#e8d9b5', 1.4, inWater ? 4 : 1.5); }
-    car.vy = clamp((g - car.prevG) / dt, -60, 22); car.y = g; car.grounded = true;
+    // Carry the ground's upward motion so ramps and crests still give a hop, but never launch off a sudden
+    // step (dock edge, the side of the ramp, a collision push), and never faster than the slope allows.
+    const rise = g - car.prevG;
+    car.vy = rise > 0.35 ? 0 : clamp(rise / dt, -60, Math.min(22, Math.hypot(car.vx, car.vz) * 0.4 + 1));
+    car.y = g; car.grounded = true;
   } else car.grounded = car.y - g < 0.06;
   car.prevG = g;
   if (car.y < g - 3) car.y = g;
