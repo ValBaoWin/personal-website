@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Val Nguyen</title>
+<meta name="description" content="Student, web developer, and builder from San Jose, CA.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,500;9..144,700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#f5f1e8; --ink:#1a1814; --muted:#6b655a; --line:#d9d2c3;
+    --accent:#c2410c; --card:#fbf8f2;
+    --serif:"Fraunces",Georgia,serif; --sans:"Inter",system-ui,sans-serif; --mono:"JetBrains Mono",ui-monospace,monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:17px;line-height:1.6;-webkit-font-smoothing:antialiased}
+  a{color:inherit}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 28px}
+
+  /* Placeholder highlighting: anything with class="fill" is text YOU should replace. Delete this rule when done. */
+  .fill{background:#fde68a;border-radius:3px;padding:0 4px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+
+  /* nav */
+  nav{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--paper) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  nav .wrap{display:flex;justify-content:space-between;align-items:center;height:60px}
+  .mark{font-family:var(--serif);font-weight:700;font-size:20px;text-decoration:none;letter-spacing:-.02em}
+  .mark span{color:var(--accent)}
+  nav ul{display:flex;gap:26px;list-style:none;font-family:var(--mono);font-size:13px}
+  nav a{text-decoration:none;color:var(--muted)} nav a:hover{color:var(--ink)}
+
+  /* hero */
+  .hero{padding:110px 0 90px;border-bottom:1px solid var(--line)}
+  .eyebrow{font-family:var(--mono);font-size:13px;color:var(--accent);letter-spacing:.06em;text-transform:uppercase;margin-bottom:22px}
+  h1{font-family:var(--serif);font-weight:300;font-size:clamp(44px,7.4vw,92px);line-height:1.02;letter-spacing:-.035em;max-width:14ch}
+  h1 em{font-style:italic;font-weight:500;color:var(--accent)}
+  .lede{margin-top:30px;max-width:58ch;font-size:19px;color:#3b372f}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin-top:64px;border-top:1px solid var(--ink)}
+  .stat{padding:20px 20px 0 0}
+  .stat b{display:block;font-family:var(--serif);font-weight:500;font-size:44px;line-height:1;letter-spacing:-.03em}
+  .stat small{font-family:var(--mono);font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+
+  /* sections */
+  section{padding:96px 0;border-bottom:1px solid var(--line)}
+  .head{display:grid;grid-template-columns:200px 1fr;gap:40px;margin-bottom:48px}
+  .num{font-family:var(--mono);font-size:13px;color:var(--muted);padding-top:12px}
+  h2{font-family:var(--serif);font-weight:500;font-size:clamp(32px,4.4vw,48px);letter-spacing:-.03em;line-height:1.1}
+  .body{display:grid;grid-template-columns:200px 1fr;gap:40px}
+  .body > :first-child{grid-column:2}
+  .prose p+p{margin-top:18px}
+  .prose{max-width:62ch;font-size:18px}
+
+  /* work list */
+  .work{list-style:none;border-top:1px solid var(--ink)}
+  .work li{display:grid;grid-template-columns:48px 1fr auto;gap:20px;align-items:baseline;padding:26px 0;border-bottom:1px solid var(--line);transition:padding .2s}
+  .work li:hover{padding-left:10px}
+  .work .i{font-family:var(--mono);font-size:13px;color:var(--muted)}
+  .work h3{font-family:var(--serif);font-weight:500;font-size:26px;letter-spacing:-.02em;line-height:1.2}
+  .work p{color:var(--muted);font-size:15.5px;margin-top:6px;max-width:60ch}
+  .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+  .tags span{font-family:var(--mono);font-size:11.5px;border:1px solid var(--line);border-radius:99px;padding:2px 10px;color:var(--muted)}
+  .link{font-family:var(--mono);font-size:13px;white-space:nowrap;text-decoration:none;border-bottom:1px solid var(--accent);color:var(--accent)}
+  .status{font-family:var(--mono);font-size:12px;color:var(--muted);white-space:nowrap}
+
+  /* cards grid */
+  .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:26px}
+  .card .when{font-family:var(--mono);font-size:12px;color:var(--accent);text-transform:uppercase;letter-spacing:.05em}
+  .card h3{font-family:var(--serif);font-weight:500;font-size:22px;margin:8px 0 6px;letter-spacing:-.015em}
+  .card p{font-size:15.5px;color:#4a453c}
+
+  /* academics table */
+  .rows{border-top:1px solid var(--ink)}
+  .row{display:grid;grid-template-columns:220px 1fr;gap:20px;padding:16px 0;border-bottom:1px solid var(--line)}
+  .row dt{font-family:var(--mono);font-size:13px;color:var(--muted);padding-top:2px}
+
+  /* contact */
+  .contact h2{font-size:clamp(40px,6vw,72px);font-weight:300}
+  .contact a.big{font-family:var(--serif);font-style:italic;color:var(--accent);text-decoration:none;border-bottom:2px solid currentColor}
+  .socials{display:flex;gap:24px;margin-top:36px;font-family:var(--mono);font-size:14px}
+  footer{padding:32px 0;font-family:var(--mono);font-size:12px;color:var(--muted)}
+  footer .wrap{display:flex;justify-content:space-between}
+
+  @media (max-width:760px){
+    nav ul{gap:16px;font-size:12px} nav li:nth-child(n+4){display:none}
+    .hero{padding:70px 0 60px}
+    .head,.body{grid-template-columns:1fr;gap:10px}
+    .body > :first-child{grid-column:1}
+    .stats{grid-template-columns:1fr 1fr 1fr}
+    .stat b{font-size:32px}
+    .work li{grid-template-columns:32px 1fr}
+    .work .link,.work .status{grid-column:2}
+    .grid{grid-template-columns:1fr}
+    .row{grid-template-columns:1fr;gap:2px}
+    section{padding:64px 0}
+  }
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.work li{transition:none}}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <a class="mark" href="#top">Val Nguyen<span>.</span></a>
+    <ul>
+      <li><a href="#about">About</a></li>
+      <li><a href="#work">Work</a></li>
+      <li><a href="#academics">Academics</a></li>
+      <li><a href="#activities">Activities</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="wrap">
+    <p class="eyebrow">Student · Web developer · San Jose, CA</p>
+    <h1>I build websites for <em>real businesses</em> in my community.</h1>
+    <p class="lede">I'm a <span class="fill">[grade]</span> at <span class="fill">[your high school]</span>. Outside of class I design and code websites for local businesses around the Bay Area: tree services, chiropractors, dental specialists, and barbershops. Each one is a real client with real customers, and I build, launch, and maintain every site myself.</p>
+    <div class="stats">
+      <div class="stat"><b>3</b><small>Live client sites</small></div>
+      <div class="stat"><b>4+</b><small>Local businesses served</small></div>
+      <div class="stat"><b class="fill">[#]</b><small>Years coding</small></div>
+    </div>
+  </div>
+</header>
+
+<section id="about">
+  <div class="wrap">
+    <div class="head"><span class="num">01 / About</span><h2>A little about me</h2></div>
+    <div class="body">
+      <div class="prose">
+        <p><span class="fill">[How you got started. Example: "I started building websites when I noticed that a lot of small businesses near me had outdated sites or no site at all. My first client was…"]</span></p>
+        <p><span class="fill">[What you care about and what you want to study in college. Example: "I'm interested in computer science and entrepreneurship, especially how technology helps small, family-run businesses compete."]</span></p>
+        <p><span class="fill">[Something personal: family, hobbies, where you're from, what you do for fun.]</span></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="work">
+  <div class="wrap">
+    <div class="head"><span class="num">02 / Client work</span><h2>Websites I've built</h2></div>
+    <div class="body">
+      <ul class="work">
+        <li>
+          <span class="i">01</span>
+          <div>
+            <h3>JC Tree Experts</h3>
+            <p>A family-owned arborist company in San Jose, founded in 1986. I designed and built their site and continue to manage it.</p>
+            <div class="tags"><span>Design</span><span>Development</span><span>Ongoing maintenance</span></div>
+          </div>
+          <a class="link" href="https://jctreeexperts.net" target="_blank" rel="noopener">jctreeexperts.net ↗</a>
+        </li>
+        <li>
+          <span class="i">02</span>
+          <div>
+            <h3>Val Chiropractic</h3>
+            <p>A chiropractic clinic on South White Road in San Jose. I hand-coded it in HTML and CSS with no templates or CMS, and deployed it on GitHub Pages with a custom domain.</p>
+            <div class="tags"><span>HTML/CSS</span><span>GitHub Pages</span><span>Custom domain</span></div>
+          </div>
+          <a class="link" href="https://valchiropractic.com" target="_blank" rel="noopener">valchiropractic.com ↗</a>
+        </li>
+        <li>
+          <span class="i">03</span>
+          <div>
+            <h3>Vera &amp; Chen Endodontics</h3>
+            <p>A root canal specialist practice with offices in Fremont and Milpitas. The site helps patients find each office, see hours, and lets referring dentists download a referral form.</p>
+            <div class="tags"><span>Two locations</span><span>Patient info</span><span>Iterated over 10+ versions</span></div>
+          </div>
+          <a class="link" href="https://comfyendo.com" target="_blank" rel="noopener">comfyendo.com ↗</a>
+        </li>
+        <li>
+          <span class="i">04</span>
+          <div>
+            <h3>Mystérieux</h3>
+            <p>A barbershop and clothing brand in downtown San Jose, named Best Barbershop in the Mercury News "Best of Silicon Valley 2026." I'm building a redesign with a full shop that connects to their Shopify checkout, plus profiles and booking links for all ten barbers.</p>
+            <div class="tags"><span>E-commerce</span><span>Shopify integration</span><span>Booking</span></div>
+          </div>
+          <span class="status">In progress</span>
+        </li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="academics">
+  <div class="wrap">
+    <div class="head"><span class="num">03 / Academics</span><h2>School</h2></div>
+    <div class="body">
+      <dl class="rows">
+        <div class="row"><dt>School</dt><dd><span class="fill">[High school name], [City]</span></dd></div>
+        <div class="row"><dt>Graduating</dt><dd><span class="fill">[Class of 20XX]</span></dd></div>
+        <div class="row"><dt>GPA</dt><dd><span class="fill">[Optional. Leave this row out if you'd rather not list it]</span></dd></div>
+        <div class="row"><dt>Relevant courses</dt><dd><span class="fill">[e.g. AP Computer Science A, AP Calculus…]</span></dd></div>
+        <div class="row"><dt>Test scores</dt><dd><span class="fill">[Optional]</span></dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section id="activities">
+  <div class="wrap">
+    <div class="head"><span class="num">04 / Beyond the classroom</span><h2>Activities &amp; awards</h2></div>
+    <div class="body">
+      <div class="grid">
+        <div class="card">
+          <span class="when"><span class="fill">[20XX–present]</span></span>
+          <h3>Freelance web developer</h3>
+          <p>Find clients, scope projects, design, code, deploy, and keep sites up to date for small businesses across the Bay Area.</p>
+        </div>
+        <div class="card">
+          <span class="when"><span class="fill">[Dates]</span></span>
+          <h3><span class="fill">[Club / sport / team]</span></h3>
+          <p><span class="fill">[Your role and one thing you accomplished]</span></p>
+        </div>
+        <div class="card">
+          <span class="when"><span class="fill">[Dates]</span></span>
+          <h3><span class="fill">[Volunteering / job]</span></h3>
+          <p><span class="fill">[What you did and who it helped]</span></p>
+        </div>
+        <div class="card">
+          <span class="when"><span class="fill">[Year]</span></span>
+          <h3><span class="fill">[Award or honor]</span></h3>
+          <p><span class="fill">[What it was for]</span></p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="contact" class="contact">
+  <div class="wrap">
+    <p class="eyebrow">05 / Contact</p>
+    <h2>Let's talk.<br><a class="big" href="mailto:you@example.com"><span class="fill">you@example.com</span></a></h2>
+    <div class="socials">
+      <a href="https://github.com/ValBaoWin" target="_blank" rel="noopener">GitHub ↗</a>
+      <a href="#" class="fill">LinkedIn ↗</a>
+      <a href="#" class="fill">Résumé (PDF) ↗</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap"><span>© <span id="y"></span> Val Nguyen</span><span>Designed &amp; coded by me</span></div>
+</footer>
+
+<script>document.getElementById('y').textContent=new Date().getFullYear()</script>
+</body>
+</html>

@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Theme Previews</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;1,9..144,500&family=Inter:wght@400;500;600;800&family=JetBrains+Mono:wght@400;500&family=Archivo:wght@500;800;900&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#e7e5e0;font-family:Inter,system-ui,sans-serif;color:#222;padding:40px 16px 80px}
+  a{color:inherit;text-decoration:none}
+  .intro{max-width:1100px;margin:0 auto 28px}
+  .intro h1{font-size:28px;font-weight:800;letter-spacing:-.02em}
+  .intro p{color:#555;margin-top:6px}
+  .label{max-width:1100px;margin:56px auto 12px;display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+  .label b{font-size:13px;font-weight:600;background:#222;color:#fff;border-radius:99px;padding:4px 12px}
+  .label h2{font-size:20px;font-weight:800;letter-spacing:-.01em}
+  .label span{color:#666;font-size:14px}
+  .frame{max-width:1100px;margin:0 auto;border-radius:14px;overflow:hidden;box-shadow:0 20px 50px -20px rgba(0,0,0,.35)}
+  .bar{height:34px;background:#d4d1ca;display:flex;align-items:center;gap:7px;padding:0 14px}
+  .bar i{width:11px;height:11px;border-radius:50%;background:#b9b5ac}
+  .bar u{margin-left:14px;text-decoration:none;font:12px "JetBrains Mono",monospace;color:#77736b;background:#e9e6e0;padding:3px 12px;border-radius:6px}
+
+  .ed{background:#f5f1e8;color:#1a1814;padding:28px 56px 64px}
+  .ed nav{display:flex;justify-content:space-between;align-items:center;font:13px "JetBrains Mono",monospace;color:#6b655a;padding-bottom:22px;border-bottom:1px solid #d9d2c3}
+  .ed nav .m{font:700 20px Fraunces,serif;color:#1a1814}.ed nav .m span{color:#c2410c}
+  .ed nav ul{display:flex;gap:24px;list-style:none}
+  .ed .eb{font:13px "JetBrains Mono",monospace;color:#c2410c;text-transform:uppercase;letter-spacing:.06em;margin:70px 0 18px}
+  .ed h3.big{font:300 clamp(40px,6.4vw,78px)/1.02 Fraunces,serif;letter-spacing:-.035em;max-width:13ch}
+  .ed h3.big em{font-style:italic;font-weight:500;color:#c2410c}
+  .ed .work{list-style:none;margin-top:64px;border-top:1px solid #1a1814}
+  .ed .work li{display:grid;grid-template-columns:44px 1fr auto;gap:20px;align-items:baseline;padding:24px 0;border-bottom:1px solid #d9d2c3;transition:padding .2s}
+  .ed .work li:hover{padding-left:10px}
+  .ed .n{font:13px "JetBrains Mono",monospace;color:#6b655a}
+  .ed .work h4{font:500 26px Fraunces,serif;letter-spacing:-.02em}
+  .ed .work p{color:#6b655a;font-size:15px;margin-top:4px}
+  .ed .lk{font:13px "JetBrains Mono",monospace;color:#c2410c;border-bottom:1px solid #c2410c;white-space:nowrap}
+
+  .mn{background:#0b0d10;color:#e6e8eb;padding:28px 56px 64px;font-family:Inter,sans-serif;position:relative;overflow:hidden}
+  .mn:before{content:"";position:absolute;inset:0;background:radial-gradient(600px 300px at 85% 0%,rgba(74,222,128,.13),transparent 70%);pointer-events:none}
+  .mn nav{display:flex;justify-content:space-between;font:13px "JetBrains Mono",monospace;color:#7d848e;position:relative}
+  .mn nav .m{color:#e6e8eb}.mn nav .m span{color:#4ade80}
+  .mn nav ul{display:flex;gap:22px;list-style:none}
+  .mn .prompt{font:14px "JetBrains Mono",monospace;color:#4ade80;margin:76px 0 16px;position:relative}
+  .mn .prompt:after{content:"▌";animation:bl 1s steps(1) infinite;margin-left:4px}
+  @keyframes bl{50%{opacity:0}}
+  .mn h3.big{font:600 clamp(36px,5.6vw,66px)/1.05 Inter,sans-serif;letter-spacing:-.04em;max-width:16ch;position:relative}
+  .mn h3.big span{color:#7d848e}
+  .mn .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:56px;position:relative}
+  .mn .card{border:1px solid #1f242b;background:#11151a;border-radius:12px;padding:22px;transition:border-color .2s,transform .2s;display:block}
+  .mn .card:hover{border-color:#4ade80;transform:translateY(-3px)}
+  .mn .thumb{height:120px;border-radius:8px;margin-bottom:18px;display:flex;align-items:flex-end;padding:12px;font:12px "JetBrains Mono",monospace;color:rgba(255,255,255,.75)}
+  .mn .t1{background:linear-gradient(135deg,#14532d,#166534 60%,#4d7c0f)}
+  .mn .t2{background:linear-gradient(135deg,#0c4a6e,#0e7490 60%,#2dd4bf)}
+  .mn .card h4{font-size:19px;font-weight:600;display:flex;justify-content:space-between}
+  .mn .card h4 span{color:#4ade80;font-weight:400}
+  .mn .card p{color:#7d848e;font-size:14.5px;margin-top:6px}
+  .mn .tags{display:flex;gap:6px;margin-top:14px;font:11.5px "JetBrains Mono",monospace;color:#9aa1ab}
+  .mn .tags b{font-weight:400;border:1px solid #262c34;border-radius:6px;padding:2px 8px}
+
+  .sw{background:#fff;color:#0a0a0a;padding:28px 56px 0;font-family:Archivo,sans-serif}
+  .sw nav{display:flex;justify-content:space-between;font-weight:500;font-size:14px;text-transform:uppercase;letter-spacing:.02em}
+  .sw nav ul{display:flex;gap:28px;list-style:none}
+  .sw h3.big{font-weight:900;font-size:clamp(56px,11vw,150px);line-height:.86;letter-spacing:-.055em;margin:60px 0 0;text-transform:uppercase}
+  .sw h3.big span{color:#e11d23}
+  .sw .row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:24px;margin-top:36px;font-size:15px;line-height:1.45;font-weight:500}
+  .sw .row p:first-child{grid-column:1/3;max-width:44ch}
+  .sw .proj{margin:56px -56px 0;display:grid;grid-template-columns:1fr 1fr}
+  .sw .proj a{padding:32px 56px 40px;border-top:3px solid #0a0a0a;display:block;transition:background .15s,color .15s}
+  .sw .proj a + a{border-left:3px solid #0a0a0a}
+  .sw .proj a:hover{background:#e11d23;color:#fff}
+  .sw .proj small{font-size:13px;font-weight:500;text-transform:uppercase}
+  .sw .proj h4{font-weight:800;font-size:40px;letter-spacing:-.04em;line-height:1;margin:14px 0 10px;text-transform:uppercase}
+  .sw .proj p{font-size:14px;font-weight:500}
+  .sw .proj .arr{font-size:34px;font-weight:900;float:right}
+
+  .bn{background:#f3f2ef;color:#18181b;padding:24px 40px 40px;font-family:"Space Grotesk",sans-serif}
+  .bn nav{display:flex;justify-content:space-between;align-items:center;background:#fff;border-radius:99px;padding:10px 12px 10px 22px;font-size:14px}
+  .bn nav .m{font-weight:700}
+  .bn nav ul{display:flex;gap:6px;list-style:none}
+  .bn nav li{padding:6px 14px;border-radius:99px}
+  .bn nav li.on{background:#18181b;color:#fff}
+  .bn .bento{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:150px;gap:14px;margin-top:18px}
+  .bn .tile{border-radius:22px;padding:22px;background:#fff;position:relative;overflow:hidden}
+  .bn .hello{grid-column:span 2;grid-row:span 2;display:flex;flex-direction:column;justify-content:space-between}
+  .bn .hello .av{width:58px;height:58px;border-radius:50%;background:conic-gradient(#fb923c,#f472b6,#a78bfa,#38bdf8,#fb923c)}
+  .bn .hello h3{font-size:clamp(28px,3.4vw,42px);font-weight:700;line-height:1.05;letter-spacing:-.03em}
+  .bn .hello p{color:#71717a;margin-top:8px;font-size:15px}
+  .bn .site{grid-column:span 2;display:flex;flex-direction:column;justify-content:space-between;color:#fff;transition:transform .2s}
+  .bn .site:hover{transform:scale(1.02)}
+  .bn .jc{background:#1f6b3a}
+  .bn .vc{background:#0f766e}
+  .bn .site small{opacity:.75;font-size:13px}
+  .bn .site h4{font-size:26px;font-weight:700;letter-spacing:-.02em}
+  .bn .site .go{position:absolute;top:18px;right:18px;width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.18);display:grid;place-items:center;font-size:18px}
+  .bn .stat{display:flex;flex-direction:column;justify-content:flex-end}
+  .bn .stat b{font-size:44px;font-weight:700;letter-spacing:-.04em;line-height:1}
+  .bn .stat span{color:#71717a;font-size:13px}
+  .bn .sun{background:#fde68a}
+  .bn .loc{background:#18181b;color:#fff;grid-column:span 2;display:flex;align-items:flex-end;justify-content:space-between}
+  .bn .loc b{font-size:22px}
+
+  @media (max-width:760px){
+    .ed,.mn,.sw{padding-left:22px;padding-right:22px}
+    .ed nav ul,.mn nav ul,.sw nav ul,.bn nav ul{display:none}
+    .ed .work li{grid-template-columns:30px 1fr}.ed .lk{grid-column:2}
+    .mn .grid,.sw .proj,.sw .row{grid-template-columns:1fr}
+    .sw .row p:first-child{grid-column:1}
+    .sw .proj{margin:40px -22px 0}.sw .proj a{padding:26px 22px}.sw .proj a+a{border-left:0}
+    .bn{padding:16px}.bn .bento{grid-template-columns:1fr 1fr;grid-auto-rows:130px}
+    .bn .hello,.bn .site,.bn .loc{grid-column:span 2}
+  }
+</style>
+</head>
+<body>
+
+<div class="intro">
+  <h1>Four directions for your site</h1>
+  <p>Each one shows the top of the homepage and how JC Tree Experts and Vera &amp; Chen would be linked. Hover the project rows/cards to see the interactions.</p>
+</div>
+
+<div class="label"><b>A</b><h2>Editorial</h2><span>Warm paper, elegant serif, magazine feel. Mature and polished, great for college apps.</span></div>
+<div class="frame"><div class="bar"><i></i><i></i><i></i><u>valnguyen.com</u></div>
+<div class="ed">
+  <nav><span class="m">Val Nguyen<span>.</span></span><ul><li>About</li><li>Work</li><li>Contact</li></ul></nav>
+  <p class="eb">Student · Web developer · San Jose, CA</p>
+  <h3 class="big">I build websites for <em>real businesses</em> in my community.</h3>
+  <ul class="work">
+    <li><span class="n">01</span><div><h4>JC Tree Experts</h4><p>Family-owned arborist company in San Jose, since 1986.</p></div><a class="lk" href="https://jctreeexperts.net" target="_blank" rel="noopener">jctreeexperts.net ↗</a></li>
+    <li><span class="n">02</span><div><h4>Vera &amp; Chen Endodontics</h4><p>Root canal specialists in Fremont &amp; Milpitas.</p></div><a class="lk" href="https://comfyendo.com" target="_blank" rel="noopener">comfyendo.com ↗</a></li>
+  </ul>
+</div></div>
+
+<div class="label"><b>B</b><h2>Midnight</h2><span>Dark developer look, mono accents, glowing green. Says "I code."</span></div>
+<div class="frame"><div class="bar"><i></i><i></i><i></i><u>valnguyen.com</u></div>
+<div class="mn">
+  <nav><span class="m">~/val<span>_</span>nguyen</span><ul><li>work</li><li>about</li><li>contact</li></ul></nav>
+  <p class="prompt">$ whoami</p>
+  <h3 class="big">Student developer building sites for <span>Bay Area businesses.</span></h3>
+  <div class="grid">
+    <a class="card" href="https://jctreeexperts.net" target="_blank" rel="noopener"><div class="thumb t1">jctreeexperts.net</div><h4>JC Tree Experts <span>↗</span></h4><p>Arborist company in San Jose, since 1986.</p><div class="tags"><b>design</b><b>dev</b><b>maintenance</b></div></a>
+    <a class="card" href="https://comfyendo.com" target="_blank" rel="noopener"><div class="thumb t2">comfyendo.com</div><h4>Vera &amp; Chen Endodontics <span>↗</span></h4><p>Root canal specialists, Fremont &amp; Milpitas.</p><div class="tags"><b>html/css</b><b>github pages</b></div></a>
+  </div>
+</div></div>
+
+<div class="label"><b>C</b><h2>Swiss</h2><span>Huge bold type, strict grid, one red accent. Confident and memorable.</span></div>
+<div class="frame"><div class="bar"><i></i><i></i><i></i><u>valnguyen.com</u></div>
+<div class="sw">
+  <nav><span>Val Nguyen</span><ul><li>Work</li><li>About</li><li>Contact</li></ul></nav>
+  <h3 class="big">Val<br>Nguyen<span>.</span></h3>
+  <div class="row"><p>Student and web developer from San Jose. I design and build websites for local businesses, then keep them running.</p><p>Available for new projects — 2026</p></div>
+  <div class="proj">
+    <a href="https://jctreeexperts.net" target="_blank" rel="noopener"><small>01 — Tree service</small><span class="arr">↗</span><h4>JC Tree<br>Experts</h4><p>jctreeexperts.net</p></a>
+    <a href="https://comfyendo.com" target="_blank" rel="noopener"><small>02 — Endodontics</small><span class="arr">↗</span><h4>Vera &amp;<br>Chen</h4><p>comfyendo.com</p></a>
+  </div>
+</div></div>
+
+<div class="label"><b>D</b><h2>Bento</h2><span>Rounded tiles, playful color, friendly. Modern and approachable, easy to grow.</span></div>
+<div class="frame"><div class="bar"><i></i><i></i><i></i><u>valnguyen.com</u></div>
+<div class="bn">
+  <nav><span class="m">Val Nguyen</span><ul><li class="on">Home</li><li>Work</li><li>Contact</li></ul></nav>
+  <div class="bento">
+    <div class="tile hello"><div class="av"></div><div><h3>Hi, I'm Val. I make websites.</h3><p>Student developer in San Jose, CA.</p></div></div>
+    <a class="tile site jc" href="https://jctreeexperts.net" target="_blank" rel="noopener"><span class="go">↗</span><small>Tree service · San Jose</small><h4>JC Tree Experts</h4></a>
+    <a class="tile site vc" href="https://comfyendo.com" target="_blank" rel="noopener"><span class="go">↗</span><small>Endodontics · Fremont &amp; Milpitas</small><h4>Vera &amp; Chen</h4></a>
+    <div class="tile stat sun"><b>2</b><span>live client sites</span></div>
+    <div class="tile stat"><b>2026</b><span>building since</span></div>
+    <div class="tile loc"><b>Bay Area, CA</b><span>☀︎</span></div>
+  </div>
+</div></div>
+
+</body>
+</html>
